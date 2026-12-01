@@ -34,6 +34,11 @@ const load = () => {
 const id = () =>
   `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
 const money = (n) => (Number(n) || 0).toFixed(2);
+const roundQuantity = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const displayQuantity = (n) =>
+  roundQuantity(n)
+    .toFixed(2)
+    .replace(/\.?0+$/, "");
 const initial = (name) =>
   name
     .split(" ")
@@ -197,16 +202,19 @@ function App() {
     commit((x) => {
       const item = x.items.find((entry) => entry.id === itemId);
       if (!item || !x.people.length) return x;
-      const share = (Number(item.quantity) || 0) / x.people.length;
+      const total = roundQuantity(item.quantity);
+      const share = Math.floor((total / x.people.length) * 100) / 100;
+      const finalShare = roundQuantity(total - share * (x.people.length - 1));
       const assignments = { ...x.assignments };
-      x.people.forEach((person) => {
+      x.people.forEach((person, index) => {
+        const quantity = index === x.people.length - 1 ? finalShare : share;
         const entries = assignments[person.id] || [];
         const existing = entries.find((entry) => entry.itemId === itemId);
         assignments[person.id] = existing
           ? entries.map((entry) =>
-              entry.itemId === itemId ? { ...entry, quantity: share } : entry,
+              entry.itemId === itemId ? { ...entry, quantity } : entry,
             )
-          : [...entries, { itemId, quantity: share }];
+          : [...entries, { itemId, quantity }];
       });
       return { ...x, assignments };
     });
@@ -365,7 +373,10 @@ function App() {
         y += 6;
       }
       receiptRows.forEach(({ assignment, item }) => {
-        text(`${item.name || "Unnamed item"} × ${assignment.quantity}`, margin);
+        text(
+          `${item.name || "Unnamed item"} × ${displayQuantity(assignment.quantity)}`,
+          margin,
+        );
         text(money(item.unitPrice * assignment.quantity), pageWidth - margin, {
           align: "right",
         });
@@ -860,7 +871,11 @@ function App() {
                           type="button"
                           disabled={!current}
                           onClick={() =>
-                            assign(person.id, item.id, current - 0.5)
+                            assign(
+                              person.id,
+                              item.id,
+                              roundQuantity(current - 0.5),
+                            )
                           }
                         >
                           −
@@ -870,9 +885,7 @@ function App() {
                           className="qty-input"
                           type="text"
                           inputMode="decimal"
-                          defaultValue={
-                            current % 1 ? Number(current.toFixed(3)) : current
-                          }
+                          defaultValue={displayQuantity(current)}
                           aria-label={`Custom quantity for ${item.name || "item"}`}
                           onFocus={(event) => event.currentTarget.select()}
                           onBlur={(event) => {
@@ -881,7 +894,9 @@ function App() {
                               person.id,
                               item.id,
                               Number.isFinite(next)
-                                ? Math.max(0, Math.min(next, available))
+                                ? roundQuantity(
+                                    Math.max(0, Math.min(next, available)),
+                                  )
                                 : current,
                             );
                           }}
@@ -895,7 +910,11 @@ function App() {
                           type="button"
                           disabled={current >= available}
                           onClick={() =>
-                            assign(person.id, item.id, current + 0.5)
+                            assign(
+                              person.id,
+                              item.id,
+                              roundQuantity(current + 0.5),
+                            )
                           }
                         >
                           ＋
@@ -964,7 +983,7 @@ function App() {
                   item && (
                     <div className="receipt-line" key={a.itemId}>
                       <span className="item-name">
-                        {item.name} × {a.quantity}
+                        {item.name} × {displayQuantity(a.quantity)}
                       </span>
                       <span className="item-price">
                         {money(item.unitPrice * a.quantity)}
