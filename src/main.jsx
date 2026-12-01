@@ -68,6 +68,9 @@ function App() {
   const [s, setS] = useState(load);
   const [notice, setNotice] = useState("");
   const [canUseCamera, setCanUseCamera] = useState(false);
+  const [showInstallPrompt, setShowInstallPrompt] = useState(false);
+  const [installPlatform, setInstallPlatform] = useState("browser");
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
   const [scanState, setScanState] = useState({
     status: "idle",
     progress: 0,
@@ -157,7 +160,9 @@ function App() {
     : 0;
   useEffect(() => {
     if ("serviceWorker" in navigator)
-      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+      navigator.serviceWorker
+        .register(`${import.meta.env.BASE_URL}service-worker.js`)
+        .catch(() => {});
   }, []);
   useEffect(() => {
     const mobileOrTablet =
@@ -165,6 +170,30 @@ function App() {
       (navigator.maxTouchPoints > 0 &&
         window.matchMedia("(pointer: coarse)").matches);
     setCanUseCamera(mobileOrTablet);
+
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone;
+    if (!mobileOrTablet || isStandalone) return undefined;
+
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    setInstallPlatform(isIos ? "ios" : "browser");
+    setShowInstallPrompt(true);
+
+    const onBeforeInstallPrompt = (event) => {
+      event.preventDefault();
+      setDeferredInstallPrompt(event);
+    };
+    const onAppInstalled = () => {
+      setShowInstallPrompt(false);
+      setDeferredInstallPrompt(null);
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
   }, []);
   const go = (step) => {
     if (step === 4 && !fullyAssigned)
@@ -237,6 +266,18 @@ function App() {
     }));
   const chooseReceipt = () => scanInputRef.current?.click();
   const takeReceiptPhoto = () => cameraInputRef.current?.click();
+  const installApp = async () => {
+    if (!deferredInstallPrompt) {
+      warn(
+        "Your browser is preparing the install prompt. Try again in a moment.",
+      );
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice.outcome === "accepted") setShowInstallPrompt(false);
+    setDeferredInstallPrompt(null);
+  };
   const runReceiptScan = async (file) => {
     setScanState({ status: "scanning", progress: 0, result: null });
     try {
@@ -1209,6 +1250,47 @@ function App() {
               ? Step3()
               : Step4()}
       </main>
+      {showInstallPrompt && (
+        <aside
+          className="pwa-install-prompt"
+          role="dialog"
+          aria-label="Install SplitTab"
+        >
+          <div className="pwa-prompt-content">
+            <div className="pwa-prompt-icon" aria-hidden="true">
+              <Logo />
+            </div>
+            <div className="pwa-prompt-text">
+              <h3>Keep SplitTab handy</h3>
+              <p>
+                {installPlatform === "ios"
+                  ? "Use Safari’s Share menu, then Add to Home Screen. Your saved bill splits work offline."
+                  : "Install once for quick access and offline bill splitting. Scan a receipt once online to prepare OCR for offline use."}
+              </p>
+            </div>
+            <div className="pwa-prompt-actions">
+              <button
+                className="pwa-install-button"
+                type="button"
+                onClick={
+                  installPlatform === "ios"
+                    ? () => setShowInstallPrompt(false)
+                    : installApp
+                }
+              >
+                {installPlatform === "ios" ? "Got it" : "Install app"}
+              </button>
+              <button
+                className="pwa-dismiss-button"
+                type="button"
+                onClick={() => setShowInstallPrompt(false)}
+              >
+                Not now
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
       {cropState && (
         <div
           className="crop-backdrop"

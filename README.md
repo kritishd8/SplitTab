@@ -1,81 +1,56 @@
 # SplitTab
 
 <div align="center">
-  <img src="icons/SplitTab.png" alt="SplitTab Logo" width="120" height="120">
-  
+  <img src="icons/SplitTab.png" alt="SplitTab logo" width="120" height="120">
+
   **Split bills fast. No login, no drama.**
-  
-  A quick and simple expense splitter that works offline.
+
+  A privacy-first React PWA for splitting a bill in person.
 </div>
 
-## ✨ Features
+## Features
 
-- **🚀 Lightning Fast** - Split bills in seconds
-- **📱 Lightweight** - Powered by PWA, installs to your device
-- **🔥 Simple & Clean** - Minimal interface that just works
-- **💾 Works Offline** - Use it anywhere, anytime
+- Add items manually or scan a receipt with on-device OCR.
+- Crop the receipt before scanning, remove incorrect detected rows, and review detected tax/service charges before importing.
+- Use VAT and service charges as percentages or fixed amounts.
+- Assign whole, fractional, or custom quantities to each person; `/` distributes an item across everyone while keeping the total exact to two decimals.
+- See per-person totals, copy a text summary, or download a clean PDF receipt.
+- Install as a PWA on mobile for quick, offline bill splitting. The first OCR scan needs an internet connection to download its English recognition model; later scans can use the cached model offline.
 
-## 🎯 What It Does
+## Use it
 
-SplitTab helps you split bills and expenses between multiple people quickly and easily. Perfect for:
+Open [SplitTab](https://kritishdhakal.com.np/SplitTab/) in a browser. On a phone or tablet, the app offers installation on entry; on iPhone/iPad, use Safari’s **Share → Add to Home Screen**.
 
-- Restaurant bills with friends
-- Shared household expenses
-- Group trips and activities
-- Any situation where you need to divide costs fairly
+## Local development
 
-## 📦 Installation & Usage
-
-### Web Version
-1. Open your browser and navigate to the app
-2. Start splitting bills immediately - no installation required
-
-### PWA Installation
-1. Visit the app in your browser
-2. Click the install button (or "Add to Home Screen")
-3. Enjoy native app-like experience
-
-### Local Development
 ```bash
-# Clone the repository
 git clone https://github.com/kritishd8/SplitTab.git
-
-# Navigate to the project
 cd SplitTab
-
-# Serve the files (any static server will work)
-# Using Python 3:
-python -m http.server 8000
-
-# Using Node.js (if you have http-server installed):
-npx http-server
-
-# Open http://localhost:8000 in your browser
+npm install
+npm run dev
 ```
 
-## 🏗️ Project Structure
+Open the URL printed by Vite. Build the production bundle with:
+
+```bash
+npm run build
+```
+
+## Architecture
 
 ```
 SplitTab/
-├── index.html          # Main application entry point
-├── manifest.json       # PWA configuration
-├── service-worker.js   # Offline functionality
-├── style.css          # Application styles
-├── js/
-│   ├── app.js         # Main application logic
-│   ├── calculations.js # Bill splitting calculations
-│   ├── components.js  # UI components
-│   ├── navigation.js  # Navigation and routing
-│   ├── renderers.js  # Rendering functions
-│   ├── state.js       # Application state management
-│   ├── summary.js     # Summary and export functionality
-│   └── utils.js       # Utility functions
-├── icons/             # App icons and favicons
-└── assets/fonts/      # Custom fonts
+├── src/
+│   ├── main.jsx           # React application and bill-splitting UI
+│   ├── receiptScanner.js  # Tesseract OCR parsing and receipt heuristics
+│   └── cropImage.js       # Client-side receipt crop export
+├── style.css              # Shared visual system and responsive styles
+├── service-worker.js      # Offline app-shell and runtime caching
+├── manifest.json          # PWA metadata
+├── .github/workflows/     # GitHub Pages deployment workflow
+└── vite.config.js         # Vite + React configuration
 ```
 
+## Deployment
 
-## 🌐 Live Demo
-
-[See SplitTab in action](https://kritishd8.github.io/SplitTab/)
-
+Pushes to `main` run the GitHub Actions workflow in `.github/workflows/deploy-pages.yml`, which builds the app and deploys it to GitHub Pages.
