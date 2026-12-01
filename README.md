@@ -1,7 +1,7 @@
 # SplitTab
 
 <div align="center">
-  <img src="icons/SplitTab.png" alt="SplitTab logo" width="120" height="120">
+  <img src="public/icons/SplitTab.png" alt="SplitTab logo" width="120" height="120">
 
   **Split bills fast. No login, no drama.**
 
@@ -45,8 +45,7 @@ SplitTab/
 │   ├── receiptScanner.js  # Tesseract OCR parsing and receipt heuristics
 │   └── cropImage.js       # Client-side receipt crop export
 ├── style.css              # Shared visual system and responsive styles
-├── service-worker.js      # Offline app-shell and runtime caching
-├── manifest.json          # PWA metadata
+├── public/                # Root-served PWA manifest, icons, and service worker
 ├── .github/workflows/     # GitHub Pages deployment workflow
 └── vite.config.js         # Vite + React configuration
 ```
