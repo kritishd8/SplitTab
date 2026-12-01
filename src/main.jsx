@@ -536,6 +536,28 @@ function App() {
                   </div>
                 ))}
               </div>
+              {(scanState.result.charges.vatAmount > 0 ||
+                scanState.result.charges.serviceAmount > 0) && (
+                <div className="scan-detected-charges">
+                  <div className="scan-detected-charges-title">
+                    Detected charges
+                  </div>
+                  {scanState.result.charges.vatAmount > 0 && (
+                    <div className="scan-detected-charge">
+                      <span>Tax / VAT</span>
+                      <span>{money(scanState.result.charges.vatAmount)}</span>
+                    </div>
+                  )}
+                  {scanState.result.charges.serviceAmount > 0 && (
+                    <div className="scan-detected-charge">
+                      <span>Service charge</span>
+                      <span>
+                        {money(scanState.result.charges.serviceAmount)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
               <p className="scan-note">
                 Items marked “check” had one displayed price for multiple units;
                 verify them after import.
