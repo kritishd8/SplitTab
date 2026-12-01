@@ -30,8 +30,8 @@
   --accent: #ffffff;
   --accent-dark: #ffffff;
   --text: #ffffff;
-  --text-muted: #888;
-  --text-dim: #666;
+  --text-muted: #929292;
+  --text-dim: #888888;
   --danger: #ff5555;
   --success: #55cc88;
   --radius: 12px;
@@ -240,6 +240,11 @@ label {
   width: 100%;
 }
 
+.receipt-import-actions {
+  display: grid;
+  gap: 8px;
+}
+
 .receipt-file-input {
   display: none;
 }
@@ -401,7 +406,8 @@ label {
   border-top: 1px solid var(--border);
 }
 
-.scan-detected-charge span:last-child {
+.scan-detected-charge-amount {
+  margin-left: auto;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -537,6 +543,14 @@ label {
     min-height: 56px;
     font-size: 1.1rem;
   }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="search"] {
+    min-height: 48px;
+    padding: 14px 15px;
+    font-size: 1rem;
+  }
 }
 
 .btn-primary {
@@ -587,28 +601,30 @@ label {
   bottom: 0;
   left: 0;
   right: 0;
+  background: var(--bg);
+  z-index: 10;
+}
+
+.nav-footer-content {
+  max-width: 720px;
+  margin: 0 auto;
   padding: 14px 20px;
   display: flex;
   gap: 10px;
-  background: var(--bg);
-  max-width: 900px;
   justify-content: center;
-  margin: 0 auto;
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 @media (max-width: 850px) {
-  .nav-footer {
+  .nav-footer-content {
     width: 100%;
   }
 }
 
-.nav-footer .btn {
+.nav-footer-content .btn {
   flex: 1;
 }
 
-.nav-footer .btn-primary {
+.nav-footer-content .btn-primary {
   flex: 2;
 }
 
@@ -850,6 +866,7 @@ label {
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--text);
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -858,7 +875,8 @@ label {
 .item-assign-remaining {
   font-size: 0.75rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 6px;
+  line-height: 1.35;
 }
 
 .qty-control {
@@ -943,6 +961,31 @@ label {
 .qty-control .qty-input::selection {
   background: var(--accent);
   color: var(--bg);
+}
+
+@media (max-width: 768px) {
+  .item-assign-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .item-assign-name {
+    white-space: normal;
+  }
+
+  .assignment-actions {
+    width: 100%;
+  }
+
+  .qty-control {
+    flex: 1;
+  }
+
+  .qty-control .qty-input {
+    width: auto;
+    flex: 1;
+  }
 }
 
 .assign-progress {

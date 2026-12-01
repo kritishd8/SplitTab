@@ -67,6 +67,7 @@ const Logo = () => (
 function App() {
   const [s, setS] = useState(load);
   const [notice, setNotice] = useState("");
+  const [canUseCamera, setCanUseCamera] = useState(false);
   const [scanState, setScanState] = useState({
     status: "idle",
     progress: 0,
@@ -82,6 +83,7 @@ function App() {
   });
   const [croppedArea, setCroppedArea] = useState(null);
   const scanInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const commit = (fn) =>
     setS((current) => {
       const next = fn(current);
@@ -99,6 +101,7 @@ function App() {
     [s.items],
   );
   const chargeAmount = (kind) => {
+    if (!s.charges.showCharges) return 0;
     const value = Number(s.charges[`${kind}Percent`]) || 0;
     return s.charges[`${kind}Mode`] === "unit"
       ? value
@@ -155,6 +158,13 @@ function App() {
   useEffect(() => {
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+  }, []);
+  useEffect(() => {
+    const mobileOrTablet =
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 0 &&
+        window.matchMedia("(pointer: coarse)").matches);
+    setCanUseCamera(mobileOrTablet);
   }, []);
   const go = (step) => {
     if (step === 4 && !fullyAssigned)
@@ -226,6 +236,7 @@ function App() {
       ),
     }));
   const chooseReceipt = () => scanInputRef.current?.click();
+  const takeReceiptPhoto = () => cameraInputRef.current?.click();
   const runReceiptScan = async (file) => {
     setScanState({ status: "scanning", progress: 0, result: null });
     try {
@@ -310,6 +321,18 @@ function App() {
             result: {
               ...current.result,
               items: current.result.items.filter((item) => item.id !== itemId),
+            },
+          }
+        : current,
+    );
+  const removeScannedCharge = (charge) =>
+    setScanState((current) =>
+      current.status === "review"
+        ? {
+            ...current,
+            result: {
+              ...current.result,
+              charges: { ...current.result.charges, [charge]: 0 },
             },
           }
         : current,
@@ -422,16 +445,18 @@ function App() {
   };
   const Nav = ({ back: canBack = true, label }) => (
     <div className="nav-footer">
-      {canBack && (
-        <button className="btn btn-secondary" onClick={back}>
-          ← Back
-        </button>
-      )}
-      {label && (
-        <button className="btn btn-primary" onClick={next}>
-          {label}
-        </button>
-      )}
+      <div className="nav-footer-content">
+        {canBack && (
+          <button className="btn btn-secondary" onClick={back}>
+            ← Back
+          </button>
+        )}
+        {label && (
+          <button className="btn btn-primary" onClick={next}>
+            {label}
+          </button>
+        )}
+      </div>
     </div>
   );
   const Heading = ({ children, step = s.step }) => (
@@ -476,18 +501,37 @@ function App() {
               header, payment area, and tip guide.
             </p>
           </div>
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={chooseReceipt}
-            disabled={scanState.status === "scanning"}
-          >
-            {scanState.status === "scanning"
-              ? `Scanning ${scanState.progress}%`
-              : "Choose receipt"}
-          </button>
+          <div className="receipt-import-actions">
+            {canUseCamera && (
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={takeReceiptPhoto}
+                disabled={scanState.status === "scanning"}
+              >
+                Take photo
+              </button>
+            )}
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={chooseReceipt}
+              disabled={scanState.status === "scanning"}
+            >
+              {scanState.status === "scanning"
+                ? `Scanning ${scanState.progress}%`
+                : "Choose receipt"}
+            </button>
+          </div>
           <input
             ref={scanInputRef}
+            className="receipt-file-input"
+            type="file"
+            accept="image/*"
+            onChange={scanSelectedReceipt}
+          />
+          <input
+            ref={cameraInputRef}
             className="receipt-file-input"
             type="file"
             accept="image/*"
@@ -545,15 +589,33 @@ function App() {
                   {scanState.result.charges.vatAmount > 0 && (
                     <div className="scan-detected-charge">
                       <span>Tax / VAT</span>
-                      <span>{money(scanState.result.charges.vatAmount)}</span>
+                      <span className="scan-detected-charge-amount">
+                        {money(scanState.result.charges.vatAmount)}
+                      </span>
+                      <button
+                        className="scan-remove"
+                        type="button"
+                        aria-label="Remove detected tax"
+                        onClick={() => removeScannedCharge("vatAmount")}
+                      >
+                        ×
+                      </button>
                     </div>
                   )}
                   {scanState.result.charges.serviceAmount > 0 && (
                     <div className="scan-detected-charge">
                       <span>Service charge</span>
-                      <span>
+                      <span className="scan-detected-charge-amount">
                         {money(scanState.result.charges.serviceAmount)}
                       </span>
+                      <button
+                        className="scan-remove"
+                        type="button"
+                        aria-label="Remove detected service charge"
+                        onClick={() => removeScannedCharge("serviceAmount")}
+                      >
+                        ×
+                      </button>
                     </div>
                   )}
                 </div>
@@ -679,7 +741,10 @@ function App() {
           onClick={() =>
             commit((x) => ({
               ...x,
-              charges: { ...x.charges, showCharges: !x.charges.showCharges },
+              charges: {
+                ...x.charges,
+                showCharges: !x.charges.showCharges,
+              },
             }))
           }
         >
