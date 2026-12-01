@@ -1,1 +1,4 @@
 script.js.backup
+node_modules/
+dist/
+.DS_Store

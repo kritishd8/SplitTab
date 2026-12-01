@@ -1,18 +1,9 @@
 /* SplitTab Service Worker */
-const CACHE_NAME = 'splittab-v3';
+const CACHE_NAME = 'splittab-v4';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
-  '/js/app.js',
-  '/js/state.js',
-  '/js/renderers.js',
-  '/js/navigation.js',
-  '/js/calculations.js',
-  '/js/components.js',
-  '/js/summary.js',
-  '/js/utils.js',
-  '/js/html2canvas.min.js',
   '/manifest.json',
   '/icons/favicon.ico',
   '/icons/favicon-16x16.png',
@@ -41,7 +32,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: cache-first for app assets, network-first for Google Fonts
+// Fetch: use the network first so new React bundles are not masked by stale PWA assets.
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
@@ -53,11 +44,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App assets — cache first
+  // App assets — network first, cache as an offline fallback.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
+    fetch(event.request).then((response) => {
         // Cache new assets dynamically
         if (response.ok && event.request.method === 'GET') {
           const clone = response.clone();
@@ -65,11 +54,11 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       }).catch(() => {
+        return caches.match(event.request).then((cached) => {
+          if (cached) return cached;
         // Offline fallback for navigation requests
-        if (event.request.mode === 'navigate') {
-          return caches.match('./index.html');
-        }
+          if (event.request.mode === 'navigate') return caches.match('/index.html');
+        });
       });
-    })
   );
 });
