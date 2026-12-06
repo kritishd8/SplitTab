@@ -1264,8 +1264,8 @@ function App() {
               <h3>Keep SplitTab handy</h3>
               <p>
                 {installPlatform === "ios"
-                  ? "Use Safari’s Share menu, then Add to Home Screen. Your saved bill splits work offline."
-                  : "Install once for quick access and offline bill splitting. Scan a receipt once online to prepare OCR for offline use."}
+                  ? "Use Safari’s Share menu, then Add to Home Screen. Bill splitting and receipt scanning work offline."
+                  : "Install once for quick access. Bill splitting and receipt scanning work offline."}
               </p>
             </div>
             <div className="pwa-prompt-actions">

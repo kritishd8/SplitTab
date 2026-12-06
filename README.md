@@ -15,7 +15,7 @@
 - Use VAT and service charges as percentages or fixed amounts.
 - Assign whole, fractional, or custom quantities to each person; `/` distributes an item across everyone while keeping the total exact to two decimals.
 - See per-person totals, copy a text summary, or download a clean PDF receipt.
-- Install as a PWA on mobile for quick, offline bill splitting. The first OCR scan needs an internet connection to download its English recognition model; later scans can use the cached model offline.
+- Install as a PWA on mobile for quick, offline bill splitting and receipt scanning. The English OCR model, worker, and WebAssembly engine are cached during installation.
 
 ## Use it
 

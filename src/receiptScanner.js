@@ -92,8 +92,10 @@ export function parseReceipt(text) {
 }
 
 export async function scanReceipt(file, onProgress) {
-  const { createWorker } = await import("tesseract.js");
   const worker = await createWorker("eng", 1, {
+    workerPath: `${ocrAssetPath}/worker.min.js`,
+    corePath: `${ocrAssetPath}/tesseract-core-lstm.wasm.js`,
+    langPath: ocrAssetPath,
     logger: (message) => {
       if (
         message.status === "recognizing text" &&
@@ -110,3 +112,6 @@ export async function scanReceipt(file, onProgress) {
     await worker.terminate();
   }
 }
+import { createWorker } from "tesseract.js";
+
+const ocrAssetPath = `${import.meta.env.BASE_URL}ocr`;
